@@ -31,10 +31,9 @@ public:
   int vermagia() { return magia; }
   int veroro() { return oro; }
 
-  void agregarmoneda() {
-    oro = oro + 1;
-    cout << " 1 Moneda de oro recibida " << endl;
-  }
+  void gastaroro(int x) { oro = oro - x; }
+
+  void agregarmoneda(int x) { oro = oro + x; }
 
   void daño(int x, bool &estado, bool &gcertero) {
     if (gcertero == true) {
@@ -232,7 +231,7 @@ void secuencia2(int &x) {
   try {
     x = stoi(s);
   } catch (...) {
-    x = 1; // Default
+    x = 1;
   }
 }
 
@@ -437,8 +436,10 @@ void juego(int &x, int &puntaje) {
         if (enemigos[j]->veroro() >= 5 && rand_val <= probabilidad_tienda) {
           if (rand_val <= probabilidad_tienda / 2) {
             invenemigos[j]->comprarescudo();
+            enemigos[j]->gastaroro(5);
           } else {
             invenemigos[j]->comprarvida();
+            enemigos[j]->gastaroro(5);
           }
           this_thread::sleep_for(chrono::milliseconds(1000));
           rep_bot = true;
@@ -491,7 +492,7 @@ void atacar(vector<unique_ptr<persona>> &vec, bool &estado, bool &gcertero,
     cout << "¡Ataque lanzado! Daño causado: " << daño << endl;
     this_thread::sleep_for(chrono::milliseconds(800));
     vec.at(opcion - 1)->daño(daño, estado, gcertero);
-    vec1[x]->agregarmoneda();
+    vec1[x]->agregarmoneda(1);
     puntaje += 10;
     cout << "Se sumaron +10 puntos. (Puntaje actual: " << puntaje << ")\n"
          << endl;
@@ -526,6 +527,7 @@ void tienda(int x, vector<unique_ptr<inventario>> &vecinv,
     case 1:
       if (vec1[x]->veroro() >= 5) {
         vecinv[x]->comprarescudo();
+        vec1[x]->gastaroro(5);
       } else {
         cout << "Monedas insuficientes" << endl;
       }
@@ -534,6 +536,7 @@ void tienda(int x, vector<unique_ptr<inventario>> &vecinv,
     case 2:
       if (vec1[x]->veroro() >= 5) {
         vecinv[x]->comprarvida();
+        vec1[x]->gastaroro(5);
       } else {
         cout << "Monedas insuficientes" << endl;
       }
@@ -542,6 +545,7 @@ void tienda(int x, vector<unique_ptr<inventario>> &vecinv,
     case 3:
       if (vec1[x]->veroro() >= 5) {
         vecinv[x]->comprarmagia();
+        vec1[x]->gastaroro(5);
       } else {
         cout << "Monedas insuficientes" << endl;
       }
@@ -553,6 +557,7 @@ void tienda(int x, vector<unique_ptr<inventario>> &vecinv,
       } else if (vec1[x]->veroro() >= 15) {
         vecinv[x]->comprarveneno();
         estado = true;
+        vec1[x]->gastaroro(15);
       } else {
         cout << "Monedas insuficientes" << endl;
       }
@@ -562,6 +567,7 @@ void tienda(int x, vector<unique_ptr<inventario>> &vecinv,
       if (vec1[x]->veroro() >= 20) {
         vecinv[x]->comprargcertero();
         gcertero = true;
+        vec1[x]->gastaroro(20);
       } else {
         cout << "Monedas insuficientes" << endl;
       }
@@ -655,7 +661,7 @@ void finjuego(string &x, int puntaje) {
   cout << "\n=============================================" << endl;
   cout << "El juego ha finalizado. Puntuacion obtenida: " << puntaje << endl;
   cout << "=============================================\n" << endl;
-  jugadores[x] += puntaje; // Guardando dentro del map
+  jugadores[x] += puntaje;
 
   ofstream archivo("puntuacion.bin", ios::binary);
   if (archivo.is_open()) {
@@ -663,8 +669,7 @@ void finjuego(string &x, int puntaje) {
       size_t l = n.length();
       archivo.write(reinterpret_cast<const char *>(&l), sizeof(l));
       for (char c : n) {
-        int a =
-            static_cast<int>(c); // Utiliza codigo ascii para encriptar string
+        int a = static_cast<int>(c);
         archivo.write(reinterpret_cast<const char *>(&a), sizeof(a));
       }
       archivo.write(reinterpret_cast<const char *>(&p), sizeof(p));
